@@ -1,0 +1,113 @@
+Traffic Demand Prediction – Final Solution Approach
+
+Problem Statement
+
+The objective was to predict traffic demand using spatial, temporal, road infrastructure, and environmental attributes. The challenge involved learning complex relationships between location, time, road characteristics, and traffic patterns to generate accurate demand forecasts.
+
+Data Preprocessing
+
+* Loaded the training and test datasets using Pandas.
+* Removed non-predictive identifiers such as Index after preserving them for final submission.
+* Converted categorical features into LightGBM-compatible categorical data types.
+* Utilized LightGBM's native handling of missing values and categorical variables.
+
+Feature Engineering
+
+1. Temporal Features
+
+The timestamp field was transformed into multiple informative features:
+
+* hour
+* minute
+* total_minutes
+* time_slot (15-minute interval representation)
+
+To capture cyclical daily traffic behavior, cyclic encoding was applied:
+
+* time_sin
+* time_cos
+
+These features help the model understand recurring traffic patterns throughout the day.
+
+2. Road Infrastructure Features
+
+A composite feature was created:
+
+* road_lane = RoadType + NumberofLanes
+
+This feature captures the interaction between road category and road capacity, which strongly influences traffic demand.
+
+3. Geospatial Feature Engineering
+
+The geohash feature was extensively utilized to extract spatial information.
+
+Hierarchical Geohash Features:
+
+* geo3
+* geo4
+* geo5
+
+These features represent location at multiple geographic resolutions and allow the model to learn both regional and local traffic patterns.
+
+Geographic Coordinate Extraction:
+
+The geohash values were decoded into:
+
+* Latitude
+* Longitude
+
+Additional spatial features were generated:
+
+* lat_lon
+* lat_sq
+* lon_sq
+
+These features enable the model to learn spatial relationships directly from geographic coordinates.
+
+Location-Road Interaction Features:
+
+* geo4_road = geo4 + RoadType
+
+This captures region-specific road behavior and traffic characteristics.
+
+Model Selection
+
+The final solution uses LightGBM (Gradient Boosted Decision Trees) due to:
+
+* Strong performance on structured tabular datasets.
+* Efficient handling of categorical features.
+* Ability to capture complex non-linear relationships.
+* Fast training and inference.
+* Excellent generalization through boosting.
+
+Training Strategy
+
+A 5-Fold Cross Validation strategy was employed:
+
+* The training dataset was divided into five folds.
+* Five separate LightGBM models were trained.
+* Predictions from all folds were averaged to generate the final test predictions.
+
+This approach reduces variance, improves robustness, and minimizes overfitting.
+
+Model Configuration
+
+* Boosting Type: GBDT
+* Learning Rate: 0.03
+* Number of Leaves: 64
+* Feature Fraction: 0.8
+* 5-Fold Cross Validation
+* Early Stopping for optimal iteration selection
+
+Tools and Libraries
+
+* Python
+* Pandas
+* NumPy
+* Scikit-learn
+* LightGBM
+* PyGeoHash
+
+Results
+
+The solution combines temporal feature engineering, hierarchical geospatial feature extraction, geographic coordinate decoding, interaction features, and a 5-Fold Cross-Validated LightGBM ensemble. This approach successfully captured spatial and temporal traffic patterns and achieved a leaderboard score of 91.69.
